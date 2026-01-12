@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Congés & Autorisations</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --card: #121a2b;
+            --text: #e8eefc;
+            --muted: #aab6d6;
+            --border: #26324f;
+            --accent: #5aa7ff;
+            --danger: #ff5a7a;
+            --ok: #4ade80;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+            background: linear-gradient(180deg, var(--bg), #060a14);
+            color: var(--text);
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 18px 60px;
+        }
+
+        .header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        h1 { margin: 0; font-size: 24px; }
+        .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+        .card {
+            background: rgba(18, 26, 43, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        label { color: var(--muted); font-size: 12px; display: block; margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.03);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        textarea { min-height: 80px; resize: vertical; }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+
+        .btn {
+            border: 1px solid rgba(90,167,255,0.35);
+            background: rgba(90,167,255,0.12);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .btn:hover { background: rgba(90,167,255,0.18); }
+
+        .btn-danger {
+            border: 1px solid rgba(255,90,122,0.35);
+            background: rgba(255,90,122,0.12);
+        }
+        .btn-danger:hover { background: rgba(255,90,122,0.18); }
+
+        .alert {
+            border: 1px solid rgba(255,90,122,0.35);
+            background: rgba(255,90,122,0.12);
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .success {
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            background: rgba(74, 222, 128, 0.10);
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 980px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: rgba(18, 26, 43, 0.95);
+            backdrop-filter: blur(6px);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(38, 50, 79, 0.55);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            background: rgba(74, 222, 128, 0.10);
+            font-size: 12px;
+        }
+
+        .muted { color: var(--muted); }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .link-btn {
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Admin — Congés & Autorisations</h1>
+            <p class="subtitle">L’admin ajoute directement (auto-validé). Ces entrées servent à exclure les absences et à marquer “LEAVE”.</p>
+        </div>
+        <div class="top-actions">
+            <a class="link-btn" href="/">← Retour</a>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="alert"><b>Error:</b> {{ error }}</div>
+    {% endif %}
+    {% if success %}
+        <div class="success"><b>{{ success }}</b></div>
+    {% endif %}
+
+    <div class="grid">
+        <div class="card">
+            <h2 style="margin:0 0 10px;">Ajouter congé / autorisation</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+
+                <div class="row">
+                    <div>
+                        <label>Employee ID</label>
+                        <input name="employee_id" placeholder="Ex: 123" required>
+                    </div>
+                    <div>
+                        <label>Type</label>
+                        <select name="type" required>
+                            <option value="CONGE_PAYE">CONGE_PAYE</option>
+                            <option value="CONGE_NON_PAYE">CONGE_NON_PAYE</option>
+                            <option value="AUTORISATION">AUTORISATION</option>
+                            <option value="MALADIE">MALADIE</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:12px;">
+                    <div>
+                        <label>Mode</label>
+                        <select name="mode" id="mode" onchange="toggleFields()" required>
+                            <option value="DAY">DAY (journée)</option>
+                            <option value="HALF_DAY">HALF_DAY (demi-journée)</option>
+                            <option value="HOUR">HOUR (heures)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Hours (only if HOUR)</label>
+                        <input name="hours" id="hours" type="number" step="0.5" placeholder="Ex: 2">
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:12px;">
+                    <div>
+                        <label>Start</label>
+                        <input name="start" id="start" placeholder="YYYY-MM-DD ou YYYY-MM-DDTHH:MM:SS" required>
+                    </div>
+                    <div>
+                        <label>End (optional)</label>
+                        <input name="end" id="end" placeholder="YYYY-MM-DD ou YYYY-MM-DDTHH:MM:SS">
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <label>Comment</label>
+                    <textarea name="comment" placeholder="Note (optionnel)"></textarea>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <button class="btn" type="submit">Ajouter (Validé)</button>
+                </div>
+            </form>
+
+            <p class="muted" style="margin:12px 0 0;">
+                Astuce format :<br>
+                • DAY/HALF_DAY: Start = YYYY-MM-DD, End = YYYY-MM-DD<br>
+                • HOUR: Start = YYYY-MM-DDTHH:MM:SS, End = YYYY-MM-DDTHH:MM:SS
+            </p>
+        </div>
+
+        <div class="card">
+            <h2 style="margin:0 0 10px;">Rappel règles</h2>
+            <p class="muted" style="margin:0;">
+                • Absence = jour ouvré sans IN, sauf si leave/autorisation existe.<br>
+                • Week-end = samedi + dimanche.<br>
+                • Retard : IN > 08:15 ⇒ calcul depuis 08:00.<br>
+                • Pause = OUT → IN.
+            </p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+        <h2 style="margin:0 0 10px;">Liste congés / autorisations</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Employee</th>
+                    <th>Type</th>
+                    <th>Mode</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                    <th>Comment</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for lv in leaves %}
+                    <tr>
+                        <td>{{ lv.id }}</td>
+                        <td><b>{{ lv.employee_id }}</b></td>
+                        <td>{{ lv.type }}</td>
+                        <td>{{ lv.mode }}</td>
+                        <td>{{ lv.start }}</td>
+                        <td>{{ lv.end|default:"—" }}</td>
+                        <td>{{ lv.hours|default:"—" }}</td>
+                        <td><span class="pill">{{ lv.status }}</span></td>
+                        <td class="muted">{{ lv.comment|default:"" }}</td>
+                        <td>
+                            <form method="POST" style="margin:0;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="leave_id" value="{{ lv.id }}">
+                                <button class="btn btn-danger" type="submit">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="10" class="muted">Aucun congé/autorisation.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleFields() {
+        const mode = document.getElementById("mode").value;
+        const hours = document.getElementById("hours");
+        const start = document.getElementById("start");
+        const end = document.getElementById("end");
+
+        if (mode === "HOUR") {
+            hours.disabled = false;
+            start.placeholder = "YYYY-MM-DDTHH:MM:SS";
+            end.placeholder = "YYYY-MM-DDTHH:MM:SS";
+        } else {
+            hours.value = "";
+            hours.disabled = true;
+            start.placeholder = "YYYY-MM-DD";
+            end.placeholder = "YYYY-MM-DD (optional)";
+        }
+    }
+    toggleFields();
+</script>
+
+</body>
+</html>

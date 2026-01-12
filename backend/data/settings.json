@@ -1,0 +1,9 @@
+{
+    "work_start": "08:00",
+    "work_end": "17:00",
+    "late_cutoff": "08:15",
+    "workdays": [0, 1, 2, 3, 4],
+    "weekend_days": [5, 6],
+    "overtime_threshold_daily_minutes": 480
+  }
+  

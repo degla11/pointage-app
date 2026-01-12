@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pointage</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --card: #121a2b;
+            --text: #e8eefc;
+            --muted: #aab6d6;
+            --border: #26324f;
+            --accent: #5aa7ff;
+            --danger: #ff5a7a;
+            --ok: #4ade80;
+            --warn: #fbbf24;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            background: linear-gradient(180deg, var(--bg), #060a14);
+            color: var(--text);
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 18px 60px;
+        }
+
+        .header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .title {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        h1 { margin: 0; font-size: 28px; letter-spacing: 0.3px; }
+        .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(90,167,255,0.35);
+            background: rgba(90,167,255,0.12);
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        .card {
+            background: rgba(18, 26, 43, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .row { grid-template-columns: 1fr; }
+        }
+
+        .upload {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="file"] {
+            background: transparent;
+            border: 1px dashed var(--border);
+            color: var(--muted);
+            padding: 10px;
+            border-radius: 10px;
+            min-width: 280px;
+        }
+
+        .btn {
+            border: 1px solid rgba(90,167,255,0.35);
+            background: rgba(90,167,255,0.12);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform .05s ease, background .2s ease;
+            font-weight: 600;
+        }
+        .btn:hover { background: rgba(90,167,255,0.18); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn-secondary {
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.06);
+        }
+
+        .alert {
+            border: 1px solid rgba(255,90,122,0.35);
+            background: rgba(255,90,122,0.12);
+            color: var(--text);
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .summary { grid-template-columns: 1fr; }
+        }
+
+        .kpi {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+        }
+        .kpi .label { color: var(--muted); font-size: 12px; }
+        .kpi .value { font-size: 18px; font-weight: 700; margin-top: 6px; }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .select, .search {
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.03);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 10px;
+            outline: none;
+        }
+        .search { min-width: 240px; }
+        .select option { color: #000; }
+
+        .tables {
+            margin-top: 14px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .table-wrap {
+            overflow: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: rgba(18, 26, 43, 0.95);
+            backdrop-filter: blur(6px);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(38, 50, 79, 0.55);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: rgba(90,167,255,0.07);
+        }
+
+        .muted { color: var(--muted); }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.06);
+            font-size: 12px;
+        }
+
+        .pill.ok { border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.10); }
+        .pill.warn { border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.10); }
+        .pill.bad { border-color: rgba(255, 90, 122, 0.35); background: rgba(255, 90, 122, 0.10); }
+
+        .section-title {
+            margin: 0 0 10px;
+            font-size: 16px;
+            letter-spacing: 0.2px;
+        }
+
+        .alerts {
+            margin-top: 10px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .alert-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.03);
+        }
+
+        .footer {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="header">
+            <div class="title">
+                <h1>Pointage du Personnel</h1>
+                <p class="subtitle">Upload ZIP → traitement FastAPI → affichage Django</p>
+            </div>
+
+            <div class="top-actions">
+                <a class="btn btn-secondary" href="/admin-leaves/">Espace Admin (Congés)</a>
+                <span class="badge">Local Mode</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <form class="upload" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="file" name="zip_file" accept=".zip" required>
+                <button class="btn" type="submit">Upload ZIP</button>
+            </form>
+
+            {% if error %}
+                <div class="alert"><b>Error:</b> {{ error }}</div>
+            {% endif %}
+        </div>
+
+        {% if data %}
+            <div class="row">
+                <div class="card">
+                    <h2 class="section-title">Summary</h2>
+
+                    <div class="summary">
+                        <div class="kpi">
+                            <div class="label">Files processed</div>
+                            <div class="value">{{ data.files_successfully_processed }} / {{ data.files_found_in_zip }}</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="label">Unique events</div>
+                            <div class="value">{{ data.total_unique_events }}</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="label">Invalid / Duplicates</div>
+                            <div class="value">{{ data.invalid_rows }} / {{ data.duplicates_in_zip }}</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="label">Months touched</div>
+                            <div class="value">
+                                {% if data.months_touched %}
+                                    {{ data.months_touched|join:", " }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <div>
+                            <label class="muted" for="emp">Employee</label><br>
+                            <select class="select" id="emp" onchange="filterTables()">
+                                <option value="ALL">All</option>
+                                {% for row in data.monthly_report %}
+                                    <option value="{{ row.employee_id }}">{{ row.employee_id }} - {{ row.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="muted" for="search">Search name</label><br>
+                            <input class="search" id="search" type="text" placeholder="Type to filter..." oninput="filterTables()">
+                        </div>
+                    </div>
+
+                    {% if data.alerts %}
+                        <div class="alerts">
+                            <h3 class="section-title" style="margin-top:12px;">Alerts (preview)</h3>
+                            {% for a in data.alerts|slice:":10" %}
+                                <div class="alert-item">
+                                    {% if a.type == "ABSENCE" %}
+                                        <span class="pill bad">ABSENCE</span>
+                                    {% elif a.type == "LATE" %}
+                                        <span class="pill warn">RETARD</span>
+                                    {% else %}
+                                        <span class="pill warn">ANOMALIE</span>
+                                    {% endif %}
+                                    <span class="muted">—</span>
+                                    <b>{{ a.employee_id }}</b> — {{ a.date }}
+                                    {% if a.minutes %} ({{ a.minutes }} min){% endif %}
+                                    {% if a.count %} ({{ a.count }}){% endif %}
+                                </div>
+                            {% endfor %}
+                            {% if data.alerts|length > 10 %}
+                                <div class="muted">… {{ data.alerts|length|add:"-10" }} more</div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Rules</h2>
+                    <p class="muted" style="margin-top:0;">
+                        • Work hours: 08:00 → 17:00<br>
+                        • No late if first IN ≤ 08:15<br>
+                        • If late: compute from 08:00<br>
+                        • Pause = OUT → IN<br>
+                        • Absence = workday without any IN, except if leave/authorization exists
+                    </p>
+                </div>
+            </div>
+
+            <div class="tables">
+                <div class="card">
+                    <h2 class="section-title">Monthly report</h2>
+                    <div class="table-wrap">
+                        <table id="monthly-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Name</th>
+                                    <th>Service/Dept</th>
+                                    <th>Month</th>
+                                    <th>Hours</th>
+                                    <th>Pauses (count)</th>
+                                    <th>Pause minutes</th>
+                                    <th>Late days</th>
+                                    <th>Late minutes</th>
+                                    <th>Absences</th>
+                                    <th>Overtime (h)</th>
+                                    <th>Anomalies</th>
+                                    <th>Weekend worked</th>
+                                    <th>Holiday worked</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in data.monthly_report %}
+                                <tr data-emp="{{ row.employee_id }}" data-name="{{ row.name|lower }}">
+                                    <td>{{ row.employee_id }}</td>
+                                    <td>{{ row.name }}</td>
+                                    <td>{{ row.service }}</td>
+                                    <td>{{ row.month }}</td>
+                                    <td>{{ row.worked_hours }}</td>
+                                    <td>{{ row.pause_count }}</td>
+                                    <td>{{ row.pause_minutes }}</td>
+                                    <td>{{ row.late_days }}</td>
+                                    <td>{{ row.late_minutes }}</td>
+                                    <td>{{ row.absences }}</td>
+                                    <td>{{ row.overtime_hours }}</td>
+                                    <td>{{ row.anomalies_count }}</td>
+                                    <td>{{ row.weekend_worked_days }}</td>
+                                    <td>{{ row.holiday_worked_days }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Daily report</h2>
+                    <div class="table-wrap">
+                        <table id="daily-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Employee</th>
+                                    <th>Name</th>
+                                    <th>Service/Dept</th>
+                                    <th>Status</th>
+                                    <th>First IN</th>
+                                    <th>Last OUT</th>
+                                    <th>Hours</th>
+                                    <th>Pause count</th>
+                                    <th>Pause minutes</th>
+                                    <th>Late minutes</th>
+                                    <th>Overtime (min)</th>
+                                    <th>Anomalies</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in data.daily_report %}
+                                <tr data-emp="{{ row.employee_id }}" data-name="{{ row.name|lower }}">
+                                    <td>{{ row.date }}</td>
+                                    <td>{{ row.employee_id }}</td>
+                                    <td>{{ row.name }}</td>
+                                    <td>{{ row.service }}</td>
+                                    <td>
+                                        {% if row.status == "PRESENT" %}
+                                            <span class="pill ok">PRESENT</span>
+                                        {% elif row.status == "ABSENT" %}
+                                            <span class="pill bad">ABSENT</span>
+                                        {% elif row.status == "LEAVE" %}
+                                            <span class="pill">LEAVE</span>
+                                        {% else %}
+                                            <span class="pill">{{ row.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="muted">{{ row.first_in|default:"—" }}</td>
+                                    <td class="muted">{{ row.last_out|default:"—" }}</td>
+                                    <td>{{ row.worked_hours }}</td>
+                                    <td>{{ row.pause_count }}</td>
+                                    <td>{{ row.pause_minutes }}</td>
+                                    <td>
+                                        {% if row.late_minutes and row.late_minutes > 0 %}
+                                            <span class="pill warn">{{ row.late_minutes }}</span>
+                                        {% else %}
+                                            0
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ row.overtime_minutes }}</td>
+                                    <td>
+                                        {% if row.anomalies_count and row.anomalies_count > 0 %}
+                                            <span class="pill warn">{{ row.anomalies_count }}</span>
+                                        {% else %}
+                                            0
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                © {% now "Y" %} Pointage App — built with Django + FastAPI
+            </div>
+
+            <script>
+                function filterTables() {
+                    const selected = document.getElementById("emp").value;
+                    const query = (document.getElementById("search").value || "").toLowerCase().trim();
+
+                    const apply = (selector) => {
+                        const rows = document.querySelectorAll(selector);
+                        rows.forEach(tr => {
+                            const emp = tr.getAttribute("data-emp");
+                            const name = tr.getAttribute("data-name") || "";
+                            const okEmp = (selected === "ALL" || emp === selected);
+                            const okName = (query === "" || name.includes(query));
+                            tr.style.display = (okEmp && okName) ? "" : "none";
+                        });
+                    };
+
+                    apply("#daily-table tbody tr");
+                    apply("#monthly-table tbody tr");
+                }
+            </script>
+        {% endif %}
+
+    </div>
+</body>
+</html>
